@@ -52,9 +52,14 @@ class SupplierModuleUiRobolectricTest {
     composeTestRule.waitUntilAtLeastOneExists(hasTestTag("more_nav_suppliers"), timeoutMillis = 5_000)
     composeTestRule.onNodeWithTag("more_nav_suppliers").performClick()
     composeTestRule.waitUntilAtLeastOneExists(hasTestTag("suppliers_screen_list"), timeoutMillis = 5_000)
-    composeTestRule
-      .onNodeWithTag("suppliers_screen_list")
-      .performScrollToNode(hasTestTag("suppliers_empty_state"))
+    composeTestRule.waitUntil(timeoutMillis = 5_000) {
+      runCatching {
+        composeTestRule
+          .onNodeWithTag("suppliers_screen_list")
+          .performScrollToNode(hasTestTag("suppliers_empty_state"))
+        true
+      }.getOrDefault(false)
+    }
     composeTestRule.onNodeWithTag("suppliers_empty_state").assertIsDisplayed()
 
     // 2. Open New Supplier form, check invalid phone validation (+60ABC123, +600123456789)

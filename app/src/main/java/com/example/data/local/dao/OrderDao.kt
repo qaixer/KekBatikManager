@@ -23,6 +23,16 @@ interface OrderDao {
   fun observeAllOrdersWithDetails(): Flow<List<OrderWithItemsAndPayments>>
 
   @Transaction
+  @Query(
+    """
+    SELECT * FROM orders
+    WHERE status NOT IN ('DELIVERED', 'CANCELLED')
+    ORDER BY order_date DESC, id DESC
+    """
+  )
+  fun observeEligibleOrdersForProduction(): Flow<List<OrderWithItemsAndPayments>>
+
+  @Transaction
   @Query("SELECT * FROM orders WHERE id = :orderId")
   fun observeOrderWithDetails(orderId: Long): Flow<OrderWithItemsAndPayments?>
 

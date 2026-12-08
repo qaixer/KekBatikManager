@@ -25,8 +25,14 @@ import com.example.ui.viewmodel.InventoryViewModel
 import com.example.ui.viewmodel.OrdersViewModel
 import com.example.ui.viewmodel.ProductDetailViewModel
 import com.example.ui.viewmodel.ProductFormViewModel
+import com.example.ui.viewmodel.ProductionBatchDetailViewModel
+import com.example.ui.viewmodel.ProductionBatchFormViewModel
 import com.example.ui.viewmodel.ProductionViewModel
 import com.example.ui.viewmodel.ProductsViewModel
+import com.example.ui.viewmodel.RawMaterialDetailViewModel
+import com.example.ui.viewmodel.RawMaterialFormViewModel
+import com.example.ui.viewmodel.RecipeDetailViewModel
+import com.example.ui.viewmodel.RecipeFormViewModel
 import com.example.ui.viewmodel.ReportsViewModel
 import com.example.ui.viewmodel.SettingsViewModel
 import com.example.ui.viewmodel.SupplierDetailViewModel
@@ -123,6 +129,7 @@ class AppContainer(context: Context) {
       recipeDao = database.recipeDao(),
       inventoryDao = database.inventoryDao(),
       orderDao = database.orderDao(),
+      inventoryRepository = inventoryRepository,
     )
   }
 
@@ -149,7 +156,12 @@ class AppContainer(context: Context) {
           modelClass.isAssignableFrom(InventoryViewModel::class.java) ->
             InventoryViewModel(inventoryRepository) as T
           modelClass.isAssignableFrom(ProductionViewModel::class.java) ->
-            ProductionViewModel(productionRepository, recipeRepository) as T
+            ProductionViewModel(
+              productionRepository = productionRepository,
+              recipeRepository = recipeRepository,
+              productRepository = productRepository,
+              inventoryRepository = inventoryRepository,
+            ) as T
           modelClass.isAssignableFrom(ReportsViewModel::class.java) ->
             ReportsViewModel(dashboardRepository, inventoryRepository) as T
           modelClass.isAssignableFrom(CustomersViewModel::class.java) ->
@@ -248,6 +260,109 @@ class AppContainer(context: Context) {
             productRepository = productRepository,
             productImageRepository = productImageRepository,
             imageStorageManager = imageStorageManager,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun rawMaterialDetailViewModelFactory(rawMaterialId: Long): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(RawMaterialDetailViewModel::class.java)) {
+          return RawMaterialDetailViewModel(
+            rawMaterialId = rawMaterialId,
+            inventoryRepository = inventoryRepository,
+            supplierRepository = supplierRepository,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun rawMaterialFormViewModelFactory(rawMaterialId: Long?): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(RawMaterialFormViewModel::class.java)) {
+          return RawMaterialFormViewModel(
+            rawMaterialId = rawMaterialId,
+            inventoryRepository = inventoryRepository,
+            supplierRepository = supplierRepository,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun recipeFormViewModelFactory(
+    recipeId: Long?,
+    preselectedVariantId: Long? = null,
+  ): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(RecipeFormViewModel::class.java)) {
+          return RecipeFormViewModel(
+            recipeId = recipeId,
+            preselectedVariantId = preselectedVariantId,
+            recipeRepository = recipeRepository,
+            productRepository = productRepository,
+            inventoryRepository = inventoryRepository,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun recipeDetailViewModelFactory(recipeId: Long): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(RecipeDetailViewModel::class.java)) {
+          return RecipeDetailViewModel(
+            recipeId = recipeId,
+            recipeRepository = recipeRepository,
+            productRepository = productRepository,
+            inventoryRepository = inventoryRepository,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun productionBatchFormViewModelFactory(
+    preselectedVariantId: Long? = null,
+    preselectedRecipeVersionId: Long? = null,
+  ): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(ProductionBatchFormViewModel::class.java)) {
+          return ProductionBatchFormViewModel(
+            preselectedVariantId = preselectedVariantId,
+            preselectedRecipeVersionId = preselectedRecipeVersionId,
+            productionRepository = productionRepository,
+            recipeRepository = recipeRepository,
+            productRepository = productRepository,
+            inventoryRepository = inventoryRepository,
+            orderRepository = orderRepository,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun productionBatchDetailViewModelFactory(batchId: Long): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(ProductionBatchDetailViewModel::class.java)) {
+          return ProductionBatchDetailViewModel(
+            batchId = batchId,
+            productionRepository = productionRepository,
+            inventoryRepository = inventoryRepository,
           ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

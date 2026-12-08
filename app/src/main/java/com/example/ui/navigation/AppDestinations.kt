@@ -14,6 +14,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable object InventoryRoute
 
+@Serializable data class RawMaterialDetailRoute(val rawMaterialId: Long)
+
+@Serializable data class RawMaterialFormRoute(val rawMaterialId: Long? = null)
+
 @Serializable object MoreRoute
 
 @Serializable object CustomersRoute
@@ -29,6 +33,22 @@ import kotlinx.serialization.Serializable
 @Serializable data class SupplierFormRoute(val supplierId: Long? = null)
 
 @Serializable object ProductionRoute
+
+@Serializable
+data class ProductionBatchFormRoute(
+  val preselectedVariantId: Long? = null,
+  val preselectedRecipeVersionId: Long? = null,
+)
+
+@Serializable data class ProductionBatchDetailRoute(val batchId: Long)
+
+@Serializable data class RecipeDetailRoute(val recipeId: Long)
+
+@Serializable
+data class RecipeFormRoute(
+  val recipeId: Long? = null,
+  val preselectedVariantId: Long? = null,
+)
 
 @Serializable object ReportsRoute
 

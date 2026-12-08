@@ -251,6 +251,21 @@ class ProductModuleRobolectricTest {
     }
 
     // 3. MADE_TO_ORDER linked to valid pre-existing open order MUST BE ALLOWED even after archiving
+    //    (Module 5 requires recorded material inputs for recipe-less MADE_TO_ORDER completion)
+    val mtoButterId =
+      inventoryRepo.createRawMaterial(
+        name = "MTO Butter",
+        displayUnit = com.example.domain.model.MeasurementUnit.G,
+        reorderThresholdBase = 100_000L,
+        referenceCostSen = 2_000L,
+        referenceQtyBase = 1_000_000L,
+      )
+    inventoryRepo.recordStockIn(
+      rawMaterialId = mtoButterId,
+      inputQuantityText = "500",
+      inputUnit = com.example.domain.model.MeasurementUnit.G,
+      totalCostSen = 1_000L,
+    )
     val mtoBatchId =
       productionRepo.createBatch(
         batchCode = "MTO-ALLOWED-1",
@@ -259,6 +274,14 @@ class ProductModuleRobolectricTest {
         productionMethod = ProductionMethod.MADE_TO_ORDER,
         orderId = existingOrderId,
         plannedUnits = 3,
+        manualMaterialInputs =
+          listOf(
+            com.example.domain.validation.ManualMaterialInputDraft(
+              rawMaterialId = mtoButterId,
+              plannedQuantityBase = 200_000L,
+              displayUnit = com.example.domain.model.MeasurementUnit.G,
+            )
+          ),
       )
     productionRepo.completeBatch(mtoBatchId, actualUnitsProduced = 3)
     assertEquals(

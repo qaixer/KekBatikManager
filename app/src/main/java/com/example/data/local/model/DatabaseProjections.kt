@@ -17,6 +17,8 @@ import com.example.data.local.entity.RecipeVersionEntity
 import com.example.domain.model.ComputedPaymentStatus
 import com.example.domain.model.MeasurementUnit
 import com.example.domain.model.OrderStatus
+import com.example.domain.model.RawMovementType
+import com.example.domain.model.SourceReferenceType
 import com.example.domain.model.UnitDimension
 
 data class ProductWithVariantsAndImages(
@@ -98,6 +100,46 @@ data class RawMaterialStockSummary(
     get() = onHandBase <= reorderThresholdBase
 }
 
+data class RawMaterialListProjection(
+  val rawMaterialId: Long,
+  val name: String,
+  val category: String?,
+  val dimension: UnitDimension,
+  val displayUnit: MeasurementUnit,
+  val reorderThresholdBase: Long,
+  val referenceCostSen: Long,
+  val referenceQtyBase: Long,
+  val defaultSupplierId: Long?,
+  val defaultSupplierName: String?,
+  val isActive: Boolean,
+  val createdAt: Long,
+  val updatedAt: Long,
+  val onHandBase: Long,
+  val movementCount: Int,
+) {
+  val isOutOfStock: Boolean
+    get() = onHandBase <= 0L
+
+  val isLowStock: Boolean
+    get() = onHandBase <= reorderThresholdBase
+}
+
+data class StockMovementWithSupplierProjection(
+  val id: Long,
+  val rawMaterialId: Long,
+  val transactionRef: String,
+  val movementType: RawMovementType,
+  val quantityDeltaBase: Long,
+  val inputQuantityDisplay: String,
+  val inputUnit: MeasurementUnit,
+  val totalCostSen: Long,
+  val sourceType: SourceReferenceType,
+  val sourceId: Long?,
+  val supplierName: String?,
+  val notes: String?,
+  val createdAt: Long,
+)
+
 data class LowStockMaterialProjection(
   val rawMaterialId: Long,
   val name: String,
@@ -154,3 +196,9 @@ data class SupplierRawMaterialSummary(
   val displayUnit: MeasurementUnit,
   val isActive: Boolean,
 )
+
+data class RecipeVersionBatchCount(
+  val recipeVersionId: Long,
+  val batchCount: Int,
+)
+

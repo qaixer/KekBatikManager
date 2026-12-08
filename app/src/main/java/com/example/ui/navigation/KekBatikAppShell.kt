@@ -65,8 +65,14 @@ import com.example.ui.screens.MoreHubScreen
 import com.example.ui.screens.OrdersScreen
 import com.example.ui.screens.ProductDetailScreen
 import com.example.ui.screens.ProductFormScreen
+import com.example.ui.screens.ProductionBatchDetailScreen
+import com.example.ui.screens.ProductionBatchFormScreen
 import com.example.ui.screens.ProductionScreen
 import com.example.ui.screens.ProductsScreen
+import com.example.ui.screens.RawMaterialDetailScreen
+import com.example.ui.screens.RawMaterialFormScreen
+import com.example.ui.screens.RecipeDetailScreen
+import com.example.ui.screens.RecipeFormScreen
 import com.example.ui.screens.ReportsScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SupplierDetailScreen
@@ -80,8 +86,14 @@ import com.example.ui.viewmodel.InventoryViewModel
 import com.example.ui.viewmodel.OrdersViewModel
 import com.example.ui.viewmodel.ProductDetailViewModel
 import com.example.ui.viewmodel.ProductFormViewModel
+import com.example.ui.viewmodel.ProductionBatchDetailViewModel
+import com.example.ui.viewmodel.ProductionBatchFormViewModel
 import com.example.ui.viewmodel.ProductionViewModel
 import com.example.ui.viewmodel.ProductsViewModel
+import com.example.ui.viewmodel.RawMaterialDetailViewModel
+import com.example.ui.viewmodel.RawMaterialFormViewModel
+import com.example.ui.viewmodel.RecipeDetailViewModel
+import com.example.ui.viewmodel.RecipeFormViewModel
 import com.example.ui.viewmodel.ReportsViewModel
 import com.example.ui.viewmodel.SettingsViewModel
 import com.example.ui.viewmodel.SupplierDetailViewModel
@@ -203,8 +215,22 @@ fun KekBatikAppShell(
   val isSupplierRoute =
     currentDestination?.hasRoute<SuppliersRoute>() == true || isSupplierSubDestination
 
+  val isInventorySubDestination =
+    currentDestination?.hasRoute<RawMaterialDetailRoute>() == true ||
+      currentDestination?.hasRoute<RawMaterialFormRoute>() == true
+
+  val isProductionSubDestination =
+    currentDestination?.hasRoute<ProductionBatchFormRoute>() == true ||
+      currentDestination?.hasRoute<ProductionBatchDetailRoute>() == true ||
+      currentDestination?.hasRoute<RecipeDetailRoute>() == true ||
+      currentDestination?.hasRoute<RecipeFormRoute>() == true
+
   val isDetailOrFormSubDestination =
-    isProductSubDestination || isCustomerSubDestination || isSupplierSubDestination
+    isProductSubDestination ||
+      isCustomerSubDestination ||
+      isSupplierSubDestination ||
+      isInventorySubDestination ||
+      isProductionSubDestination
 
   val isEditProductForm =
     if (currentDestination?.hasRoute<ProductFormRoute>() == true) {
@@ -227,6 +253,20 @@ fun KekBatikAppShell(
       false
     }
 
+  val isEditRawMaterialForm =
+    if (currentDestination?.hasRoute<RawMaterialFormRoute>() == true) {
+      runCatching { backStackEntry?.toRoute<RawMaterialFormRoute>()?.rawMaterialId != null }.getOrDefault(false)
+    } else {
+      false
+    }
+
+  val isEditRecipeForm =
+    if (currentDestination?.hasRoute<RecipeFormRoute>() == true) {
+      runCatching { backStackEntry?.toRoute<RecipeFormRoute>()?.recipeId != null }.getOrDefault(false)
+    } else {
+      false
+    }
+
   val topBarTitle =
     when {
       currentDestination?.hasRoute<OrdersRoute>() == true -> "Orders"
@@ -235,6 +275,9 @@ fun KekBatikAppShell(
       currentDestination?.hasRoute<ProductFormRoute>() == true ->
         if (isEditProductForm) "Edit Product" else "New Product"
       currentDestination?.hasRoute<InventoryRoute>() == true -> "Inventory"
+      currentDestination?.hasRoute<RawMaterialDetailRoute>() == true -> "Raw Material Details"
+      currentDestination?.hasRoute<RawMaterialFormRoute>() == true ->
+        if (isEditRawMaterialForm) "Edit Raw Material" else "New Raw Material"
       currentDestination?.hasRoute<MoreRoute>() == true -> "More"
       currentDestination?.hasRoute<CustomersRoute>() == true -> "Customers"
       currentDestination?.hasRoute<CustomerDetailRoute>() == true -> "Customer Details"
@@ -245,6 +288,11 @@ fun KekBatikAppShell(
       currentDestination?.hasRoute<SupplierFormRoute>() == true ->
         if (isEditSupplierForm) "Edit Supplier" else "New Supplier"
       currentDestination?.hasRoute<ProductionRoute>() == true -> "Production"
+      currentDestination?.hasRoute<ProductionBatchFormRoute>() == true -> "New Production Batch"
+      currentDestination?.hasRoute<ProductionBatchDetailRoute>() == true -> "Batch Details"
+      currentDestination?.hasRoute<RecipeDetailRoute>() == true -> "Recipe Details"
+      currentDestination?.hasRoute<RecipeFormRoute>() == true ->
+        if (isEditRecipeForm) "Edit Recipe" else "New Recipe"
       currentDestination?.hasRoute<ReportsRoute>() == true -> "Reports"
       currentDestination?.hasRoute<SettingsRoute>() == true -> "Settings"
       else -> "Kek Batik Manager"
@@ -300,6 +348,8 @@ fun KekBatikAppShell(
                     currentDestination?.hasRoute<MoreRoute>() == true || isSubHubDestination
                   ProductsRoute ->
                     currentDestination?.hasRoute<ProductsRoute>() == true || isProductSubDestination
+                  InventoryRoute ->
+                    currentDestination?.hasRoute<InventoryRoute>() == true || isInventorySubDestination
                   else -> currentDestination?.hasRoute(item.route::class) == true
                 }
               NavigationBarItem(
@@ -330,8 +380,12 @@ fun KekBatikAppShell(
                 when (item.route) {
                   ProductsRoute ->
                     currentDestination?.hasRoute<ProductsRoute>() == true || isProductSubDestination
+                  InventoryRoute ->
+                    currentDestination?.hasRoute<InventoryRoute>() == true || isInventorySubDestination
                   CustomersRoute ->
                     currentDestination?.hasRoute<CustomersRoute>() == true || isCustomerSubDestination
+                  ProductionRoute ->
+                    currentDestination?.hasRoute<ProductionRoute>() == true || isProductionSubDestination
                   MoreRoute ->
                     currentDestination?.hasRoute<MoreRoute>() == true || isSupplierRoute
                   else -> currentDestination?.hasRoute(item.route::class) == true
@@ -422,7 +476,56 @@ fun KekBatikAppShell(
             }
             composable<InventoryRoute> {
               val vm: InventoryViewModel = viewModel(factory = appContainer.viewModelFactory)
-              InventoryScreen(viewModel = vm)
+              InventoryScreen(
+                viewModel = vm,
+                onRawMaterialClick = { rawMaterialId ->
+                  navController.navigate(RawMaterialDetailRoute(rawMaterialId))
+                },
+                onCreateRawMaterialClick = {
+                  navController.navigate(RawMaterialFormRoute(rawMaterialId = null))
+                },
+              )
+            }
+            composable<RawMaterialDetailRoute> { entry ->
+              val route = entry.toRoute<RawMaterialDetailRoute>()
+              val vm: RawMaterialDetailViewModel =
+                viewModel(
+                  key = "raw_material_detail_${route.rawMaterialId}",
+                  factory = appContainer.rawMaterialDetailViewModelFactory(route.rawMaterialId),
+                )
+              RawMaterialDetailScreen(
+                viewModel = vm,
+                onEditMaterialClick = { rawMaterialId ->
+                  navController.navigate(RawMaterialFormRoute(rawMaterialId = rawMaterialId))
+                },
+                onNavigateBack = { navController.popBackStack() },
+              )
+            }
+            composable<RawMaterialFormRoute> { entry ->
+              val route = entry.toRoute<RawMaterialFormRoute>()
+              val vm: RawMaterialFormViewModel =
+                viewModel(
+                  key = "raw_material_form_${route.rawMaterialId ?: "new"}",
+                  factory = appContainer.rawMaterialFormViewModelFactory(route.rawMaterialId),
+                )
+              RawMaterialFormScreen(
+                viewModel = vm,
+                onSaved = { savedId ->
+                  if (route.rawMaterialId == null) {
+                    navController.navigate(RawMaterialDetailRoute(savedId)) {
+                      popUpTo<RawMaterialFormRoute> { inclusive = true }
+                    }
+                  } else {
+                    navController.popBackStack()
+                  }
+                },
+                onCancel = { navController.popBackStack() },
+                onViewExistingMaterial = { existingId ->
+                  navController.navigate(RawMaterialDetailRoute(existingId)) {
+                    popUpTo<RawMaterialFormRoute> { inclusive = true }
+                  }
+                },
+              )
             }
             composable<MoreRoute> {
               MoreHubScreen(
@@ -541,7 +644,103 @@ fun KekBatikAppShell(
             }
             composable<ProductionRoute> {
               val vm: ProductionViewModel = viewModel(factory = appContainer.viewModelFactory)
-              ProductionScreen(viewModel = vm)
+              ProductionScreen(
+                viewModel = vm,
+                onBatchClick = { batchId ->
+                  navController.navigate(ProductionBatchDetailRoute(batchId))
+                },
+                onCreateBatchClick = {
+                  navController.navigate(ProductionBatchFormRoute())
+                },
+                onRecipeClick = { recipeId ->
+                  navController.navigate(RecipeDetailRoute(recipeId))
+                },
+                onCreateRecipeClick = {
+                  navController.navigate(RecipeFormRoute())
+                },
+              )
+            }
+            composable<ProductionBatchFormRoute> { entry ->
+              val route = entry.toRoute<ProductionBatchFormRoute>()
+              val vm: ProductionBatchFormViewModel =
+                viewModel(
+                  key =
+                    "batch_form_${route.preselectedVariantId ?: "none"}_${route.preselectedRecipeVersionId ?: "none"}",
+                  factory =
+                    appContainer.productionBatchFormViewModelFactory(
+                      preselectedVariantId = route.preselectedVariantId,
+                      preselectedRecipeVersionId = route.preselectedRecipeVersionId,
+                    ),
+                )
+              ProductionBatchFormScreen(
+                viewModel = vm,
+                onBatchSaved = { savedBatchId ->
+                  navController.navigate(ProductionBatchDetailRoute(savedBatchId)) {
+                    popUpTo<ProductionBatchFormRoute> { inclusive = true }
+                  }
+                },
+                onCreateRecipeShortcut = { variantId ->
+                  navController.navigate(RecipeFormRoute(recipeId = null, preselectedVariantId = variantId))
+                },
+                onCancel = { navController.popBackStack() },
+              )
+            }
+            composable<ProductionBatchDetailRoute> { entry ->
+              val route = entry.toRoute<ProductionBatchDetailRoute>()
+              val vm: ProductionBatchDetailViewModel =
+                viewModel(
+                  key = "batch_detail_${route.batchId}",
+                  factory = appContainer.productionBatchDetailViewModelFactory(route.batchId),
+                )
+              ProductionBatchDetailScreen(viewModel = vm)
+            }
+            composable<RecipeDetailRoute> { entry ->
+              val route = entry.toRoute<RecipeDetailRoute>()
+              val vm: RecipeDetailViewModel =
+                viewModel(
+                  key = "recipe_detail_${route.recipeId}",
+                  factory = appContainer.recipeDetailViewModelFactory(route.recipeId),
+                )
+              RecipeDetailScreen(
+                viewModel = vm,
+                onEditRecipeClick = { recipeId ->
+                  navController.navigate(RecipeFormRoute(recipeId = recipeId))
+                },
+                onPlanBatchClick = { variantId, recipeVersionId ->
+                  navController.navigate(
+                    ProductionBatchFormRoute(
+                      preselectedVariantId = variantId,
+                      preselectedRecipeVersionId = recipeVersionId,
+                    )
+                  )
+                },
+              )
+            }
+            composable<RecipeFormRoute> { entry ->
+              val route = entry.toRoute<RecipeFormRoute>()
+              val vm: RecipeFormViewModel =
+                viewModel(
+                  key =
+                    "recipe_form_${route.recipeId ?: "new"}_${route.preselectedVariantId ?: "none"}",
+                  factory =
+                    appContainer.recipeFormViewModelFactory(
+                      recipeId = route.recipeId,
+                      preselectedVariantId = route.preselectedVariantId,
+                    ),
+                )
+              RecipeFormScreen(
+                viewModel = vm,
+                onSaved = { savedRecipeId ->
+                  if (route.recipeId == null) {
+                    navController.navigate(RecipeDetailRoute(savedRecipeId)) {
+                      popUpTo<RecipeFormRoute> { inclusive = true }
+                    }
+                  } else {
+                    navController.popBackStack()
+                  }
+                },
+                onCancel = { navController.popBackStack() },
+              )
             }
             composable<ReportsRoute> {
               val vm: ReportsViewModel = viewModel(factory = appContainer.viewModelFactory)

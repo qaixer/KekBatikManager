@@ -20,14 +20,33 @@ interface RecipeDao {
   fun observeRecipesForVariant(variantId: Long): Flow<List<RecipeWithVersions>>
 
   @Transaction
+  @Query("SELECT * FROM recipes WHERE product_variant_id = :variantId ORDER BY is_active DESC, LOWER(name) ASC, id ASC")
+  fun observeRecipesForVariantIncludingArchived(variantId: Long): Flow<List<RecipeWithVersions>>
+
+  @Transaction
   @Query("SELECT * FROM recipes WHERE is_active = 1 ORDER BY name ASC")
   fun observeAllActiveRecipes(): Flow<List<RecipeWithVersions>>
+
+  @Transaction
+  @Query("SELECT * FROM recipes ORDER BY is_active DESC, LOWER(name) ASC, id ASC")
+  fun observeAllRecipesWithVersions(): Flow<List<RecipeWithVersions>>
+
+  @Transaction
+  @Query("SELECT * FROM recipes WHERE id = :recipeId")
+  fun observeRecipeWithVersions(recipeId: Long): Flow<RecipeWithVersions?>
+
+  @Transaction
+  @Query("SELECT * FROM recipes WHERE id = :recipeId")
+  suspend fun getRecipeWithVersions(recipeId: Long): RecipeWithVersions?
 
   @Query("SELECT COUNT(*) FROM recipes WHERE is_active = 1")
   fun observeActiveRecipeCount(): Flow<Int>
 
   @Query("SELECT * FROM recipes WHERE id = :recipeId")
   suspend fun getRecipeById(recipeId: Long): RecipeEntity?
+
+  @Query("SELECT COALESCE(MAX(version_number), 0) FROM recipe_versions WHERE recipe_id = :recipeId")
+  suspend fun getMaxVersionNumber(recipeId: Long): Int
 
   @Transaction
   @Query("SELECT * FROM recipe_versions WHERE id = :versionId")
@@ -43,6 +62,9 @@ interface RecipeDao {
   @Update
   suspend fun updateRecipe(recipe: RecipeEntity)
 
+  @Update
+  suspend fun updateRecipeVersion(version: RecipeVersionEntity)
+
   @Query("UPDATE recipes SET is_active = :isActive, updated_at = :updatedAt WHERE id = :recipeId")
   suspend fun setRecipeActive(recipeId: Long, isActive: Boolean, updatedAt: Long)
 
@@ -54,4 +76,7 @@ interface RecipeDao {
 
   @Insert(onConflict = OnConflictStrategy.ABORT)
   suspend fun insertRecipeItems(items: List<RecipeItemEntity>): List<Long>
+
+  @Query("DELETE FROM recipe_items WHERE recipe_version_id = :versionId")
+  suspend fun deleteRecipeItemsForVersion(versionId: Long)
 }

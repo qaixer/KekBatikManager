@@ -244,4 +244,223 @@
     <string name="supplier_duplicate_view_existing">View Existing</string>
     <string name="supplier_duplicate_keep_editing">Keep Editing</string>
     <string name="supplier_duplicate_save_anyway">Save Anyway</string>
+
+    <!-- Raw Material Inventory Directory & Previews -->
+    <string name="inventory_metric_active">Active Items</string>
+    <string name="inventory_metric_low_stock">Low Stock</string>
+    <string name="inventory_metric_archived">Archived</string>
+    <string name="inventory_search_placeholder">Search materials, categories, or suppliers</string>
+    <string name="inventory_filter_low_stock">Low Stock Only</string>
+    <string name="inventory_sort_name">Name (A–Z)</string>
+    <string name="inventory_sort_low_stock">Low Stock First</string>
+    <string name="inventory_sort_on_hand_asc">Lowest Balance</string>
+    <string name="inventory_sort_recent">Recently Updated</string>
+    <string name="inventory_dimension_all">All Units</string>
+    <string name="inventory_section_raw_materials">Raw Materials</string>
+    <string name="inventory_section_future_previews">Other Stock Areas</string>
+    <string name="inventory_action_add">Add Material</string>
+    <string name="inventory_action_add_first">Add First Material</string>
+    <string name="inventory_empty_title">No raw materials yet</string>
+    <string name="inventory_empty_message">Add baking ingredients and packaging materials to track on-hand stock from every ledger movement.</string>
+    <string name="inventory_archived_empty_title">No archived materials</string>
+    <string name="inventory_archived_empty_message">Archived raw materials appear here and can be restored anytime without losing stock history.</string>
+    <string name="inventory_filtered_empty_title">No matching raw materials</string>
+    <string name="inventory_filtered_empty_message">Try adjusting your search query, unit filter, or low-stock toggle.</string>
+    <string name="raw_material_status_in_stock">In Stock</string>
+    <string name="raw_material_status_low_stock">Low Stock</string>
+    <string name="raw_material_status_out_of_stock">Out of Stock</string>
+    <string name="raw_material_min_level_inline">Min: %1$s</string>
+    <string name="raw_material_ref_cost_inline">Ref cost: %1$s</string>
+    <string name="inventory_future_module_badge">Future Module</string>
+    <string name="inventory_fg_preview_title">Finished Goods Stock</string>
+    <string name="inventory_fg_preview_empty">Coming in a future module. Ready-stock Kek Batik balances will appear here once variant SKUs and finished-goods management are enabled.</string>
+    <string name="inventory_fg_preview_skus">Active Variant SKUs</string>
+    <string name="inventory_fg_preview_physical">Physical Stock</string>
+    <string name="inventory_fg_preview_reserved">Reserved for Orders</string>
+    <string name="inventory_fg_preview_available">Available to Sell</string>
+    <string name="inventory_fg_preview_footer">Read-only ledger preview. Detailed finished goods workflows will be introduced in a future module.</string>
+    <string name="inventory_wastage_preview_title">Wastage &amp; Spoilage</string>
+    <string name="inventory_wastage_preview_empty">Coming in a future module. Detailed wastage and spoilage workflows will be introduced in a later phase.</string>
+    <string name="inventory_wastage_preview_entries">Recorded Entries</string>
+    <string name="inventory_wastage_preview_loss">Total Recorded Loss</string>
+    <string name="inventory_wastage_preview_footer">Read-only ledger preview. Dedicated wastage reporting and workflows will be introduced in a future module.</string>
+
+    <!-- Raw Material Form & Supplier Picker -->
+    <string name="raw_material_field_name_label">Material Name *</string>
+    <string name="raw_material_field_name_placeholder">e.g. Pure Butter, Marie Biscuits, Milo Powder</string>
+    <string name="raw_material_field_category_label">Category (Optional)</string>
+    <string name="raw_material_field_category_placeholder">e.g. Dairy, Dry Goods, Packaging</string>
+    <string name="raw_material_field_unit_label">Measurement Unit *</string>
+    <string name="raw_material_dimension_locked_notice">Measurement dimension is locked to %1$s because stock movements or recipe references already exist. You can still switch units within this dimension.</string>
+    <string name="raw_material_field_threshold_label">Minimum Stock Level *</string>
+    <string name="raw_material_field_threshold_helper">Items at or below this level are flagged as Low Stock. Enter 0 to disable alerts.</string>
+    <string name="raw_material_field_cost_label">Ref Cost (RM)</string>
+    <string name="raw_material_field_ref_qty_label">Per Qty</string>
+    <string name="raw_material_field_supplier_label">Default Supplier (Optional)</string>
+    <string name="raw_material_supplier_none">No supplier selected</string>
+    <string name="raw_material_supplier_search_placeholder">Search active suppliers</string>
+    <string name="raw_material_supplier_picker_empty">No matching active suppliers found.</string>
+    <string name="raw_material_action_create">Save Material</string>
+    <string name="raw_material_duplicate_dialog_title">Possible Duplicate Material</string>
+    <string name="raw_material_duplicate_dialog_message">An existing raw material has a matching name. Choose whether to view the existing item or save this as a separate record:</string>
+
+    <!-- Raw Material Detail & Movement Sheet -->
+    <string name="raw_material_not_found_title">Raw material not found</string>
+    <string name="raw_material_not_found_message">This raw material record could not be loaded from local storage.</string>
+    <string name="raw_material_detail_on_hand_label">Current On-Hand Stock</string>
+    <string name="raw_material_detail_threshold_label">Minimum Level</string>
+    <string name="raw_material_detail_unit_dimension">Unit &amp; Dimension</string>
+    <string name="raw_material_detail_ref_cost">Reference Cost</string>
+    <string name="raw_material_detail_supplier">Default Supplier</string>
+    <string name="raw_material_archived_notice">This material is archived. Restore it before recording new stock movements.</string>
+    <string name="raw_material_action_stock_in">Stock In</string>
+    <string name="raw_material_action_adjust">Adjust</string>
+    <string name="raw_material_action_supplier_return">Supplier Return</string>
+    <string name="raw_material_movement_history_title">Stock Movement History (%1$d)</string>
+    <string name="raw_material_movements_empty_title">No stock movements yet</string>
+    <string name="raw_material_movements_empty_message">Record Stock In or a manual adjustment to build this material\u2019s ledger history.</string>
+    <string name="raw_material_action_archive">Archive Material</string>
+    <string name="raw_material_action_restore">Restore Material</string>
+    <string name="archive_raw_material_dialog_title">Archive Raw Material?</string>
+    <string name="archive_raw_material_dialog_message">Archiving "%1$s" hides it from active stock lists while preserving its full movement ledger and recipe references. You can restore it anytime.</string>
+
+    <string name="movement_sheet_stock_in_title">Record Stock In</string>
+    <string name="movement_sheet_adjustment_title">Manual Stock Adjustment</string>
+    <string name="movement_sheet_supplier_return_title">Record Supplier Return</string>
+    <string name="movement_action_record_stock_in">Record Stock In</string>
+    <string name="movement_action_record_adjustment">Apply Adjustment</string>
+    <string name="movement_action_record_supplier_return">Record Return</string>
+    <string name="movement_available_label">Available</string>
+    <string name="movement_adjustment_type_label">Adjustment Direction</string>
+    <string name="movement_adjustment_increase">Increase (+)</string>
+    <string name="movement_adjustment_decrease">Decrease (-)</string>
+    <string name="movement_field_quantity_label">Quantity *</string>
+    <string name="movement_field_cost_label">Batch Cost (Optional)</string>
+    <string name="movement_field_cost_helper">Optional total cost in RM for this incoming batch</string>
+    <string name="movement_field_stock_in_supplier_label">Supplier (Optional)</string>
+    <string name="movement_field_return_supplier_label">Return to Supplier (Optional)</string>
+    <string name="movement_field_notes_label">Notes (Optional)</string>
+
+    <!-- Production Management & Variant Recipe Versioning (Module 5) -->
+    <string name="production_title">Production</string>
+    <string name="production_tab_batches">Batches</string>
+    <string name="production_tab_recipes">Recipes</string>
+    <string name="production_metric_planned">Planned</string>
+    <string name="production_metric_in_progress">In Progress</string>
+    <string name="production_metric_completed">Completed</string>
+    <string name="production_metric_recipes">Active Recipes</string>
+    <string name="production_search_batches_placeholder">Search batch code, product, variant, or recipe</string>
+    <string name="production_search_recipes_placeholder">Search recipe, product, or variant</string>
+    <string name="production_action_new_batch">New Batch</string>
+    <string name="production_action_new_recipe">New Recipe</string>
+    <string name="production_batches_empty_title">No production batches yet</string>
+    <string name="production_batches_empty_message">Plan your first Kek Batik batch to calculate required ingredients, check live stock, and log actual output atomically.</string>
+    <string name="production_batches_filtered_empty_title">No matching batches</string>
+    <string name="production_batches_filtered_empty_message">Try adjusting your search query or status and method filters.</string>
+    <string name="production_recipes_empty_title">No variant recipes yet</string>
+    <string name="production_recipes_empty_message">Create a recipe linked to a product variant so batch planning can calculate ingredient needs and RM cost automatically.</string>
+    <string name="production_recipes_filtered_empty_title">No matching recipes</string>
+    <string name="production_recipes_filtered_empty_message">Try adjusting your search query or switching between Active, Archived, and All recipes.</string>
+
+    <string name="batch_status_planned">Planned</string>
+    <string name="batch_status_in_progress">In Progress</string>
+    <string name="batch_status_completed">Completed</string>
+    <string name="batch_status_cancelled">Cancelled</string>
+    <string name="batch_status_cancelled_total_loss">Cancelled • Total Loss</string>
+    <string name="batch_method_ready_stock">Ready Stock</string>
+    <string name="batch_method_made_to_order">Made to Order</string>
+    <string name="batch_mto_unavailable_message">Made-to-Order will be available when Order Management is implemented.</string>
+
+    <!-- Recipe Form & Detail -->
+    <string name="recipe_new_title">New Recipe</string>
+    <string name="recipe_edit_title">Edit Recipe</string>
+    <string name="recipe_detail_title">Recipe Details</string>
+    <string name="recipe_not_found_title">Recipe not found</string>
+    <string name="recipe_not_found_message">This recipe record could not be loaded from local storage.</string>
+    <string name="recipe_field_variant_label">Product Variant *</string>
+    <string name="recipe_field_variant_placeholder">Select an active product variant</string>
+    <string name="recipe_field_name_label">Recipe Name *</string>
+    <string name="recipe_field_name_placeholder">e.g. Signature Classic Ganache</string>
+    <string name="recipe_field_description_label">Description (Optional)</string>
+    <string name="recipe_field_description_placeholder">Flavor profile, texture notes, or pan size</string>
+    <string name="recipe_field_yield_units_label">Standard Yield (Units) *</string>
+    <string name="recipe_field_yield_weight_label">Yield Weight in g (Optional)</string>
+    <string name="recipe_field_instructions_label">Preparation Instructions (Optional)</string>
+    <string name="recipe_field_instructions_placeholder">Step-by-step mixing, layering, and chilling notes</string>
+    <string name="recipe_ingredients_section_title">Ingredients (%1$d)</string>
+    <string name="recipe_action_add_ingredient">Add Ingredient</string>
+    <string name="recipe_action_save_new">Create Recipe (v1)</string>
+    <string name="recipe_action_save_revision">Publish Version v%1$d</string>
+    <string name="recipe_action_save_draft_update">Save Version v%1$d</string>
+    <string name="recipe_immutability_banner_message">Version v%1$d is referenced by %2$d production batch(es) and is locked. Saving your edits will publish Version v%3$d while preserving historical batch records.</string>
+    <string name="recipe_force_new_version_label">Publish as new version (v%1$d)</string>
+    <string name="recipe_force_new_version_subtitle">Keep v%1$d in version history instead of editing it in place</string>
+    <string name="recipe_cost_preview_title">Estimated Ingredient Cost</string>
+    <string name="recipe_action_plan_batch">Plan Batch</string>
+    <string name="recipe_version_history_title">Version History (%1$d)</string>
+    <string name="recipe_version_current_badge">Current</string>
+    <string name="recipe_version_batch_count">Used by %1$d batch(es)</string>
+    <string name="recipe_archived_notice">This recipe is archived and cannot be selected for new Ready Stock batches. Historical production batches remain preserved.</string>
+
+    <!-- Batch Planner (Stage A) & Manual Material Inputs -->
+    <string name="batch_new_title">New Production Batch</string>
+    <string name="batch_detail_title">Batch Details</string>
+    <string name="batch_not_found_title">Batch not found</string>
+    <string name="batch_not_found_message">This production batch could not be loaded from local storage.</string>
+    <string name="batch_field_method_label">Production Method *</string>
+    <string name="batch_field_order_label">Linked Open Order *</string>
+    <string name="batch_field_order_placeholder">Select an open order</string>
+    <string name="batch_field_variant_label">Product Variant *</string>
+    <string name="batch_field_variant_placeholder">Select product variant</string>
+    <string name="batch_field_recipe_label">Recipe Version</string>
+    <string name="batch_field_recipe_placeholder">Select recipe version</string>
+    <string name="batch_no_recipe_manual_option">No Recipe (Manual Material Inputs)</string>
+    <string name="batch_no_active_recipe_notice">No active recipe found for this variant. Create a recipe first to calculate required materials for Ready Stock production.</string>
+    <string name="batch_action_create_recipe_shortcut">Create Recipe</string>
+    <string name="batch_field_code_label">Batch Code *</string>
+    <string name="batch_field_planned_units_label">Planned Production Quantity (Units) *</string>
+    <string name="batch_field_notes_label">Batch Notes (Optional)</string>
+    <string name="batch_field_notes_placeholder">Oven notes, packaging target, or shift reminders</string>
+    <string name="batch_manual_materials_title">Manual Material Inputs (%1$d)</string>
+    <string name="batch_manual_materials_subtitle">Select existing active raw materials and planned quantities for this recipe-less Made-to-Order batch.</string>
+    <string name="batch_action_add_manual_material">Add Raw Material</string>
+    <string name="batch_stage_a_title">Required Raw Materials (Stage A)</string>
+    <string name="batch_stage_a_helper">Planning preview only — saving a draft batch does not deduct or reserve physical stock.</string>
+    <string name="batch_stage_a_shortage_warning">%1$d ingredient(s) are currently short of on-hand stock. You can still save this draft batch and restock before completion.</string>
+    <string name="batch_action_save_draft">Save Draft Batch</string>
+
+    <!-- Batch Detail Actions, Stage B Completion, Total Loss & Wastage -->
+    <string name="batch_action_start">Start Production</string>
+    <string name="batch_action_complete">Complete Batch</string>
+    <string name="batch_action_record_wastage">Record Wastage</string>
+    <string name="batch_action_total_loss">Record Total Loss &amp; Cancel</string>
+    <string name="batch_action_cancel">Cancel Batch</string>
+    <string name="batch_section_materials">Material Usage (%1$d)</string>
+    <string name="batch_section_movements">Linked Stock Movements (%1$d)</string>
+    <string name="batch_section_wastage">Batch Wastage History (%1$d)</string>
+
+    <string name="complete_dialog_title">Complete Production Batch</string>
+    <string name="complete_dialog_subtitle">Stage B validation: enter actual sellable output and actual raw material quantities consumed. Stock is verified and deducted atomically.</string>
+    <string name="complete_field_actual_units">Actual Sellable Units Produced *</string>
+    <string name="complete_action_confirm">Confirm Completion</string>
+    <string name="complete_action_switch_total_loss">Switch to Record Total Loss &amp; Cancel</string>
+
+    <string name="total_loss_dialog_title">Record Total Loss &amp; Cancel</string>
+    <string name="total_loss_dialog_subtitle">Use this when a batch produces 0 sellable units. Actually wasted raw materials are deducted via WASTAGE_OUT and the batch is marked Cancelled with no false finished output.</string>
+    <string name="total_loss_action_confirm">Record Loss &amp; Cancel Batch</string>
+
+    <string name="wastage_dialog_title">Record Production Wastage</string>
+    <string name="wastage_category_raw">Raw Material</string>
+    <string name="wastage_category_finished">Finished Goods</string>
+    <string name="wastage_finished_only_completed_hint">Finished goods wastage becomes available after the batch is Completed.</string>
+    <string name="wastage_finished_audit_notice">Audit association to batch %1$s — finished goods stock and order reservations are tracked at the variant level, not per batch lot.</string>
+    <string name="wastage_field_reason">Wastage Reason *</string>
+    <string name="wastage_field_note">Short Note (Optional)</string>
+    <string name="wastage_field_note_placeholder">Additional context (e.g. overbaked corner tray)</string>
+    <string name="wastage_field_loss_rm">Estimated Loss (RM)</string>
+    <string name="wastage_action_confirm">Record Wastage</string>
+
+    <string name="cancel_batch_dialog_title">Cancel Production Batch?</string>
+    <string name="cancel_batch_dialog_message">Cancelling this batch records no production stock movements. If raw materials were already ruined during production, use Record Total Loss &amp; Cancel instead.</string>
+    <string name="cancel_batch_action_confirm">Cancel Batch</string>
 </resources>

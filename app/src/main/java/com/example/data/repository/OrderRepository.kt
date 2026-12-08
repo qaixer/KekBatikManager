@@ -41,6 +41,9 @@ class OrderRepository(
   fun observeAllOrders(): Flow<List<OrderWithItemsAndPayments>> =
     orderDao.observeAllOrdersWithDetails()
 
+  fun observeEligibleOrdersForProduction(): Flow<List<OrderWithItemsAndPayments>> =
+    orderDao.observeEligibleOrdersForProduction()
+
   fun observeOrder(orderId: Long): Flow<OrderWithItemsAndPayments?> =
     orderDao.observeOrderWithDetails(orderId)
 

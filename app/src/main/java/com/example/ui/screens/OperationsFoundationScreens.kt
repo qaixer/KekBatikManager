@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -29,65 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.ModuleFoundationBanner
 import com.example.ui.components.SurfaceInfoRow
 import com.example.ui.theme.KekBatikThemeTokens
-import com.example.ui.viewmodel.ProductionViewModel
 import com.example.ui.viewmodel.ReportsViewModel
 import com.example.ui.viewmodel.SettingsViewModel
-
-@Composable
-fun ProductionScreen(viewModel: ProductionViewModel, modifier: Modifier = Modifier) {
-  val state by viewModel.uiState.collectAsStateWithLifecycle()
-  val extended = KekBatikThemeTokens.extended
-
-  Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-    LazyColumn(
-      modifier = Modifier.fillMaxSize().widthIn(max = 840.dp).testTag("production_screen_list"),
-      contentPadding = PaddingValues(16.dp),
-      verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-      item {
-        ModuleFoundationBanner(
-          moduleName = "Production & Recipes",
-          phase1Status =
-            "Atomic Room transaction engine ready for MADE_TO_ORDER and READY_STOCK batches with BigInteger sen costing.",
-          upcomingRoadmap =
-            "Phase 2 adds variant recipe version builders; Phase 3 adds batch scheduling, actual ingredient entry, and completion.",
-          icon = Icons.Filled.BakeryDining,
-          testTag = "production_foundation_banner",
-        )
-      }
-
-      item {
-        Card(
-          modifier = Modifier.fillMaxWidth().testTag("production_live_counts_card"),
-          shape = MaterialTheme.shapes.medium,
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-          border = BorderStroke(1.dp, extended.cardBorder),
-        ) {
-          Column(modifier = Modifier.padding(16.dp)) {
-            SurfaceInfoRow(label = "Production Batches", value = state.batches.size.toString())
-            SurfaceInfoRow(label = "Active Variant Recipes", value = state.activeRecipes.size.toString())
-          }
-        }
-      }
-
-      if (state.batches.isEmpty()) {
-        item {
-          EmptyStateCard(
-            icon = Icons.Filled.BakeryDining,
-            title = "No production batches logged",
-            message =
-              "Completed batches will atomically deduct raw materials (PROD_OUT) and credit finished Kek Batik units (PROD_IN) once enabled.",
-            testTag = "production_empty_state",
-          )
-        }
-      }
-    }
-  }
-}
 
 @Composable
 fun ReportsScreen(viewModel: ReportsViewModel, modifier: Modifier = Modifier) {
