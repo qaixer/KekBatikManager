@@ -105,7 +105,7 @@ class KekBatikDatabaseRobolectricTest {
 
   @Test
   fun foreignKeysRestrictDeletesAndIntegrityCheckPasses() = runBlocking {
-    val customerId = customerRepo.createCustomer(name = "Aisyah")
+    val customerId = customerRepo.createCustomer(name = "Aisyah", phone = "0123456789")
     val productId = productRepo.createProduct(name = "Kek Batik Classic")
     val variantId = productRepo.createVariant(productId, "Medium 500g", sellingPriceSen = 2800L, weightGrams = 500)
     orderRepo.createOrder(

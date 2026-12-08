@@ -17,7 +17,11 @@ import com.example.domain.model.MeasurementUnit
 import com.example.domain.model.RawMovementType
 import com.example.domain.model.SourceReferenceType
 import com.example.domain.model.WastageTargetType
+import com.example.domain.util.PhoneNumberNormalizer
 import com.example.domain.util.UnitConverter
+import com.example.domain.validation.SupplierValidationException
+import com.example.domain.validation.SupplierValidationResult
+import com.example.domain.validation.SupplierValidator
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
@@ -45,18 +49,50 @@ class InventoryRepository(
     name: String,
     contactPerson: String? = null,
     phone: String? = null,
+    whatsappPhone: String? = null,
+    email: String? = null,
     address: String? = null,
     notes: String? = null,
     nowEpochMs: Long = System.currentTimeMillis(),
   ): Long {
-    require(name.isNotBlank()) { "Supplier name is required" }
+    val validatedName =
+      when (val r = SupplierValidator.validateName(name)) {
+        is SupplierValidationResult.Valid -> r.value
+        is SupplierValidationResult.Invalid -> throw SupplierValidationException(r.field, r.message)
+      }
+    val validatedPhone =
+      when (
+        val r =
+          SupplierValidator.validatePrimaryPhone(phone, PhoneNumberNormalizer.DEFAULT_COUNTRY)
+      ) {
+        is SupplierValidationResult.Valid -> r.value
+        is SupplierValidationResult.Invalid -> throw SupplierValidationException(r.field, r.message)
+      }
+    val validatedWhatsApp =
+      when (
+        val r =
+          SupplierValidator.validateOptionalWhatsAppPhone(
+            whatsappPhone,
+            PhoneNumberNormalizer.DEFAULT_COUNTRY,
+          )
+      ) {
+        is SupplierValidationResult.Valid -> r.value
+        is SupplierValidationResult.Invalid -> throw SupplierValidationException(r.field, r.message)
+      }
+    val validatedEmail =
+      when (val r = SupplierValidator.validateOptionalEmail(email)) {
+        is SupplierValidationResult.Valid -> r.value
+        is SupplierValidationResult.Invalid -> throw SupplierValidationException(r.field, r.message)
+      }
     return inventoryDao.insertSupplier(
       SupplierEntity(
-        name = name.trim(),
-        contactPerson = contactPerson?.trim()?.takeIf { it.isNotEmpty() },
-        phone = phone?.trim()?.takeIf { it.isNotEmpty() },
-        address = address?.trim()?.takeIf { it.isNotEmpty() },
-        notes = notes?.trim()?.takeIf { it.isNotEmpty() },
+        name = validatedName,
+        contactPerson = SupplierValidator.normalizeOptionalText(contactPerson),
+        phone = validatedPhone,
+        whatsappPhone = validatedWhatsApp,
+        email = validatedEmail,
+        address = SupplierValidator.normalizeOptionalText(address),
+        notes = SupplierValidator.normalizeOptionalText(notes),
         isActive = true,
         createdAt = nowEpochMs,
         updatedAt = nowEpochMs,

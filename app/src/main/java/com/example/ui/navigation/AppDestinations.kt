@@ -16,6 +16,18 @@ import kotlinx.serialization.Serializable
 
 @Serializable object MoreRoute
 
+@Serializable object CustomersRoute
+
+@Serializable data class CustomerDetailRoute(val customerId: Long)
+
+@Serializable data class CustomerFormRoute(val customerId: Long? = null)
+
+@Serializable object SuppliersRoute
+
+@Serializable data class SupplierDetailRoute(val supplierId: Long)
+
+@Serializable data class SupplierFormRoute(val supplierId: Long? = null)
+
 @Serializable object ProductionRoute
 
 @Serializable object ReportsRoute

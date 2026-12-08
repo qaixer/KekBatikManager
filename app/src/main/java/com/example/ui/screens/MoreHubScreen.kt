@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.BakeryDining
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,6 +41,8 @@ import com.example.ui.theme.KekBatikThemeTokens
 
 @Composable
 fun MoreHubScreen(
+  onNavigateToCustomers: () -> Unit,
+  onNavigateToSuppliers: () -> Unit,
   onNavigateToProduction: () -> Unit,
   onNavigateToReports: () -> Unit,
   onNavigateToSettings: () -> Unit,
@@ -58,11 +62,31 @@ fun MoreHubScreen(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-          text = "Access kitchen production, RM financial reports, and offline backup settings.",
+          text = "Manage customers, suppliers, kitchen production, RM financial reports, and offline backup settings.",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(4.dp))
+      }
+
+      item {
+        MoreDestinationCard(
+          title = "Customers",
+          subtitle = "Manage customer directory, international phone numbers, and pre-filled WhatsApp chats",
+          icon = Icons.Filled.People,
+          testTag = "more_nav_customers",
+          onClick = onNavigateToCustomers,
+        )
+      }
+
+      item {
+        MoreDestinationCard(
+          title = "Suppliers",
+          subtitle = "Manage ingredient & packaging suppliers, contact channels, and linked raw materials",
+          icon = Icons.Filled.LocalShipping,
+          testTag = "more_nav_suppliers",
+          onClick = onNavigateToSuppliers,
+        )
       }
 
       item {

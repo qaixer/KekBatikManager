@@ -137,3 +137,20 @@ data class OutstandingPaymentsProjection(
   val unpaidOrderCount: Int,
   val totalOutstandingSen: Long,
 )
+
+data class CustomerOrderSummaryProjection(
+  val orderId: Long,
+  val orderNumber: String,
+  val orderDate: Long,
+  val status: OrderStatus,
+  val totalAmountSen: Long,
+)
+
+data class SupplierRawMaterialSummary(
+  val rawMaterialId: Long,
+  val name: String,
+  val skuOrCode: String? = null,
+  val category: String?,
+  val displayUnit: MeasurementUnit,
+  val isActive: Boolean,
+)

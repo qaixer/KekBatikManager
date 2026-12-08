@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Assessment
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,6 +56,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.di.AppContainer
+import com.example.ui.screens.CustomerDetailScreen
+import com.example.ui.screens.CustomerFormScreen
+import com.example.ui.screens.CustomersScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.InventoryScreen
 import com.example.ui.screens.MoreHubScreen
@@ -64,6 +69,12 @@ import com.example.ui.screens.ProductionScreen
 import com.example.ui.screens.ProductsScreen
 import com.example.ui.screens.ReportsScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SupplierDetailScreen
+import com.example.ui.screens.SupplierFormScreen
+import com.example.ui.screens.SuppliersScreen
+import com.example.ui.viewmodel.CustomerDetailViewModel
+import com.example.ui.viewmodel.CustomerFormViewModel
+import com.example.ui.viewmodel.CustomersViewModel
 import com.example.ui.viewmodel.DashboardViewModel
 import com.example.ui.viewmodel.InventoryViewModel
 import com.example.ui.viewmodel.OrdersViewModel
@@ -73,6 +84,9 @@ import com.example.ui.viewmodel.ProductionViewModel
 import com.example.ui.viewmodel.ProductsViewModel
 import com.example.ui.viewmodel.ReportsViewModel
 import com.example.ui.viewmodel.SettingsViewModel
+import com.example.ui.viewmodel.SupplierDetailViewModel
+import com.example.ui.viewmodel.SupplierFormViewModel
+import com.example.ui.viewmodel.SuppliersViewModel
 
 private data class NavItemSpec(
   val route: Any,
@@ -137,6 +151,13 @@ fun KekBatikAppShell(
       bottomTabItems[2],
       bottomTabItems[3],
       NavItemSpec(
+        route = CustomersRoute,
+        label = "Customers",
+        selectedIcon = Icons.Filled.People,
+        unselectedIcon = Icons.Outlined.People,
+        testTag = "nav_rail_customers",
+      ),
+      NavItemSpec(
         route = ProductionRoute,
         label = "Production",
         selectedIcon = Icons.Filled.BakeryDining,
@@ -157,10 +178,13 @@ fun KekBatikAppShell(
         unselectedIcon = Icons.Outlined.Settings,
         testTag = "nav_rail_settings",
       ),
+      bottomTabItems[4].copy(testTag = "nav_rail_more"),
     )
 
   val isSubHubDestination =
-    currentDestination?.hasRoute<ProductionRoute>() == true ||
+    currentDestination?.hasRoute<CustomersRoute>() == true ||
+      currentDestination?.hasRoute<SuppliersRoute>() == true ||
+      currentDestination?.hasRoute<ProductionRoute>() == true ||
       currentDestination?.hasRoute<ReportsRoute>() == true ||
       currentDestination?.hasRoute<SettingsRoute>() == true
 
@@ -168,9 +192,37 @@ fun KekBatikAppShell(
     currentDestination?.hasRoute<ProductDetailRoute>() == true ||
       currentDestination?.hasRoute<ProductFormRoute>() == true
 
+  val isCustomerSubDestination =
+    currentDestination?.hasRoute<CustomerDetailRoute>() == true ||
+      currentDestination?.hasRoute<CustomerFormRoute>() == true
+
+  val isSupplierSubDestination =
+    currentDestination?.hasRoute<SupplierDetailRoute>() == true ||
+      currentDestination?.hasRoute<SupplierFormRoute>() == true
+
+  val isSupplierRoute =
+    currentDestination?.hasRoute<SuppliersRoute>() == true || isSupplierSubDestination
+
+  val isDetailOrFormSubDestination =
+    isProductSubDestination || isCustomerSubDestination || isSupplierSubDestination
+
   val isEditProductForm =
     if (currentDestination?.hasRoute<ProductFormRoute>() == true) {
       runCatching { backStackEntry?.toRoute<ProductFormRoute>()?.productId != null }.getOrDefault(false)
+    } else {
+      false
+    }
+
+  val isEditCustomerForm =
+    if (currentDestination?.hasRoute<CustomerFormRoute>() == true) {
+      runCatching { backStackEntry?.toRoute<CustomerFormRoute>()?.customerId != null }.getOrDefault(false)
+    } else {
+      false
+    }
+
+  val isEditSupplierForm =
+    if (currentDestination?.hasRoute<SupplierFormRoute>() == true) {
+      runCatching { backStackEntry?.toRoute<SupplierFormRoute>()?.supplierId != null }.getOrDefault(false)
     } else {
       false
     }
@@ -184,6 +236,14 @@ fun KekBatikAppShell(
         if (isEditProductForm) "Edit Product" else "New Product"
       currentDestination?.hasRoute<InventoryRoute>() == true -> "Inventory"
       currentDestination?.hasRoute<MoreRoute>() == true -> "More"
+      currentDestination?.hasRoute<CustomersRoute>() == true -> "Customers"
+      currentDestination?.hasRoute<CustomerDetailRoute>() == true -> "Customer Details"
+      currentDestination?.hasRoute<CustomerFormRoute>() == true ->
+        if (isEditCustomerForm) "Edit Customer" else "New Customer"
+      currentDestination?.hasRoute<SuppliersRoute>() == true -> "Suppliers"
+      currentDestination?.hasRoute<SupplierDetailRoute>() == true -> "Supplier Details"
+      currentDestination?.hasRoute<SupplierFormRoute>() == true ->
+        if (isEditSupplierForm) "Edit Supplier" else "New Supplier"
       currentDestination?.hasRoute<ProductionRoute>() == true -> "Production"
       currentDestination?.hasRoute<ReportsRoute>() == true -> "Reports"
       currentDestination?.hasRoute<SettingsRoute>() == true -> "Settings"
@@ -207,7 +267,11 @@ fun KekBatikAppShell(
         TopAppBar(
           title = { Text(text = topBarTitle, style = MaterialTheme.typography.titleLarge) },
           navigationIcon = {
-            if (isProductSubDestination || (!useRail && isSubHubDestination)) {
+            val showBackButton =
+              isDetailOrFormSubDestination ||
+                currentDestination?.hasRoute<SuppliersRoute>() == true ||
+                (!useRail && isSubHubDestination)
+            if (showBackButton) {
               IconButton(
                 onClick = { navController.popBackStack() },
                 modifier = Modifier.testTag("top_bar_back_button"),
@@ -227,7 +291,7 @@ fun KekBatikAppShell(
         )
       },
       bottomBar = {
-        if (!useRail && !isProductSubDestination) {
+        if (!useRail && !isDetailOrFormSubDestination) {
           NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
             bottomTabItems.forEach { item ->
               val isSelected =
@@ -266,6 +330,10 @@ fun KekBatikAppShell(
                 when (item.route) {
                   ProductsRoute ->
                     currentDestination?.hasRoute<ProductsRoute>() == true || isProductSubDestination
+                  CustomersRoute ->
+                    currentDestination?.hasRoute<CustomersRoute>() == true || isCustomerSubDestination
+                  MoreRoute ->
+                    currentDestination?.hasRoute<MoreRoute>() == true || isSupplierRoute
                   else -> currentDestination?.hasRoute(item.route::class) == true
                 }
               NavigationRailItem(
@@ -358,9 +426,117 @@ fun KekBatikAppShell(
             }
             composable<MoreRoute> {
               MoreHubScreen(
+                onNavigateToCustomers = { navController.navigate(CustomersRoute) },
+                onNavigateToSuppliers = { navController.navigate(SuppliersRoute) },
                 onNavigateToProduction = { navController.navigate(ProductionRoute) },
                 onNavigateToReports = { navController.navigate(ReportsRoute) },
                 onNavigateToSettings = { navController.navigate(SettingsRoute) },
+              )
+            }
+            composable<CustomersRoute> {
+              val vm: CustomersViewModel = viewModel(factory = appContainer.viewModelFactory)
+              CustomersScreen(
+                viewModel = vm,
+                onCustomerClick = { customerId ->
+                  navController.navigate(CustomerDetailRoute(customerId))
+                },
+                onCreateCustomerClick = {
+                  navController.navigate(CustomerFormRoute(customerId = null))
+                },
+              )
+            }
+            composable<CustomerDetailRoute> { entry ->
+              val route = entry.toRoute<CustomerDetailRoute>()
+              val vm: CustomerDetailViewModel =
+                viewModel(
+                  key = "customer_detail_${route.customerId}",
+                  factory = appContainer.customerDetailViewModelFactory(route.customerId),
+                )
+              CustomerDetailScreen(
+                viewModel = vm,
+                onEditCustomerClick = { customerId ->
+                  navController.navigate(CustomerFormRoute(customerId = customerId))
+                },
+                onNavigateBack = { navController.popBackStack() },
+              )
+            }
+            composable<CustomerFormRoute> { entry ->
+              val route = entry.toRoute<CustomerFormRoute>()
+              val vm: CustomerFormViewModel =
+                viewModel(
+                  key = "customer_form_${route.customerId ?: "new"}",
+                  factory = appContainer.customerFormViewModelFactory(route.customerId),
+                )
+              CustomerFormScreen(
+                viewModel = vm,
+                onSaved = { savedId ->
+                  if (route.customerId == null) {
+                    navController.navigate(CustomerDetailRoute(savedId)) {
+                      popUpTo<CustomerFormRoute> { inclusive = true }
+                    }
+                  } else {
+                    navController.popBackStack()
+                  }
+                },
+                onCancel = { navController.popBackStack() },
+                onViewExistingCustomer = { existingId ->
+                  navController.navigate(CustomerDetailRoute(existingId)) {
+                    popUpTo<CustomerFormRoute> { inclusive = true }
+                  }
+                },
+              )
+            }
+            composable<SuppliersRoute> {
+              val vm: SuppliersViewModel = viewModel(factory = appContainer.viewModelFactory)
+              SuppliersScreen(
+                viewModel = vm,
+                onSupplierClick = { supplierId ->
+                  navController.navigate(SupplierDetailRoute(supplierId))
+                },
+                onCreateSupplierClick = {
+                  navController.navigate(SupplierFormRoute(supplierId = null))
+                },
+              )
+            }
+            composable<SupplierDetailRoute> { entry ->
+              val route = entry.toRoute<SupplierDetailRoute>()
+              val vm: SupplierDetailViewModel =
+                viewModel(
+                  key = "supplier_detail_${route.supplierId}",
+                  factory = appContainer.supplierDetailViewModelFactory(route.supplierId),
+                )
+              SupplierDetailScreen(
+                viewModel = vm,
+                onEditSupplierClick = { supplierId ->
+                  navController.navigate(SupplierFormRoute(supplierId = supplierId))
+                },
+                onNavigateBack = { navController.popBackStack() },
+              )
+            }
+            composable<SupplierFormRoute> { entry ->
+              val route = entry.toRoute<SupplierFormRoute>()
+              val vm: SupplierFormViewModel =
+                viewModel(
+                  key = "supplier_form_${route.supplierId ?: "new"}",
+                  factory = appContainer.supplierFormViewModelFactory(route.supplierId),
+                )
+              SupplierFormScreen(
+                viewModel = vm,
+                onSaved = { savedId ->
+                  if (route.supplierId == null) {
+                    navController.navigate(SupplierDetailRoute(savedId)) {
+                      popUpTo<SupplierFormRoute> { inclusive = true }
+                    }
+                  } else {
+                    navController.popBackStack()
+                  }
+                },
+                onCancel = { navController.popBackStack() },
+                onViewExistingSupplier = { existingId ->
+                  navController.navigate(SupplierDetailRoute(existingId)) {
+                    popUpTo<SupplierFormRoute> { inclusive = true }
+                  }
+                },
               )
             }
             composable<ProductionRoute> {

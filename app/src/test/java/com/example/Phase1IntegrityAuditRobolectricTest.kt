@@ -879,10 +879,11 @@ class Phase1IntegrityAuditRobolectricTest {
       }
     assertEquals("Expected exact 18 Room entity tables", expectedTables, actualTables)
 
-    // Verify all 8 DAOs exist on KekBatikDatabase
+    // Verify all 9 DAOs exist on KekBatikDatabase
     val daos =
       listOf(
         db.customerDao(),
+        db.supplierDao(),
         db.productDao(),
         db.orderDao(),
         db.inventoryDao(),
@@ -891,16 +892,17 @@ class Phase1IntegrityAuditRobolectricTest {
         db.dashboardDao(),
         db.maintenanceDao(),
       )
-    assertEquals(8, daos.size)
+    assertEquals(9, daos.size)
     daos.forEach { assertNotNull(it) }
 
-    // Verify all 9 Repositories and 7 ViewModels instantiate cleanly via AppContainer
+    // Verify all 10 Repositories and 7 ViewModels instantiate cleanly via AppContainer
     val container = AppContainer(context)
     try {
       val repositories =
         listOf(
           container.dashboardRepository,
           container.customerRepository,
+          container.supplierRepository,
           container.productRepository,
           container.productImageRepository,
           container.orderRepository,
@@ -909,7 +911,7 @@ class Phase1IntegrityAuditRobolectricTest {
           container.productionRepository,
           container.backupRepository,
         )
-      assertEquals(9, repositories.size)
+      assertEquals(10, repositories.size)
       repositories.forEach { assertNotNull(it) }
 
       val viewModels =
@@ -925,9 +927,9 @@ class Phase1IntegrityAuditRobolectricTest {
       assertEquals(7, viewModels.size)
       viewModels.forEach { assertNotNull(it) }
 
-      // Verify exact count of required partial unique indexes (6) and validation triggers (29)
+      // Verify exact count of required partial unique indexes (6) and validation triggers (33)
       assertEquals(6, DatabaseConstraintsCallback.REQUIRED_PARTIAL_INDEX_NAMES.size)
-      assertEquals(29, DatabaseConstraintsCallback.REQUIRED_TRIGGER_NAMES.size)
+      assertEquals(33, DatabaseConstraintsCallback.REQUIRED_TRIGGER_NAMES.size)
     } finally {
       container.closeDatabase()
     }

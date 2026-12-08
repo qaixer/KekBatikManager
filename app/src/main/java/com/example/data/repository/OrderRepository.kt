@@ -2,6 +2,7 @@ package com.example.data.repository
 
 import androidx.room.withTransaction
 import com.example.data.local.KekBatikDatabase
+import com.example.data.local.dao.CustomerDao
 import com.example.data.local.dao.InventoryDao
 import com.example.data.local.dao.OrderDao
 import com.example.data.local.dao.ProductDao
@@ -35,6 +36,7 @@ class OrderRepository(
   private val productDao: ProductDao,
   private val inventoryDao: InventoryDao,
   private val productionDao: ProductionDao,
+  private val customerDao: CustomerDao = database.customerDao(),
 ) {
   fun observeAllOrders(): Flow<List<OrderWithItemsAndPayments>> =
     orderDao.observeAllOrdersWithDetails()
@@ -64,6 +66,15 @@ class OrderRepository(
       require(customerName.isNotBlank()) { "customerName is required" }
       require(lines.isNotEmpty()) { "Order must contain at least one item" }
       require(orderDiscountSen >= 0L && deliveryFeeSen >= 0L) { "Fees/discounts must be >= 0" }
+
+      if (customerId != null) {
+        val customer =
+          customerDao.getById(customerId)
+            ?: throw IllegalArgumentException("Customer $customerId not found")
+        require(customer.isActive) {
+          "Cannot create order: customer '${customer.name}' is archived"
+        }
+      }
 
       val builtItems = mutableListOf<OrderItemEntity>()
       var subtotalSen = 0L

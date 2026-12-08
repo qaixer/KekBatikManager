@@ -13,8 +13,13 @@ import com.example.data.repository.ProductImageRepository
 import com.example.data.repository.ProductRepository
 import com.example.data.repository.ProductionRepository
 import com.example.data.repository.RecipeRepository
+import com.example.data.repository.SupplierRepository
 import com.example.data.storage.LocalBackupManager
 import com.example.data.storage.LocalImageStorageManager
+import com.example.data.storage.WhatsAppTemplatePreferences
+import com.example.ui.viewmodel.CustomerDetailViewModel
+import com.example.ui.viewmodel.CustomerFormViewModel
+import com.example.ui.viewmodel.CustomersViewModel
 import com.example.ui.viewmodel.DashboardViewModel
 import com.example.ui.viewmodel.InventoryViewModel
 import com.example.ui.viewmodel.OrdersViewModel
@@ -24,6 +29,9 @@ import com.example.ui.viewmodel.ProductionViewModel
 import com.example.ui.viewmodel.ProductsViewModel
 import com.example.ui.viewmodel.ReportsViewModel
 import com.example.ui.viewmodel.SettingsViewModel
+import com.example.ui.viewmodel.SupplierDetailViewModel
+import com.example.ui.viewmodel.SupplierFormViewModel
+import com.example.ui.viewmodel.SuppliersViewModel
 
 class AppContainer(context: Context) {
   private val appContext = context.applicationContext
@@ -63,8 +71,16 @@ class AppContainer(context: Context) {
     DashboardRepository(database.dashboardDao())
   }
 
+  val whatsAppTemplatePreferences: WhatsAppTemplatePreferences by lazy {
+    WhatsAppTemplatePreferences(appContext)
+  }
+
   val customerRepository: CustomerRepository by lazy {
     CustomerRepository(database.customerDao())
+  }
+
+  val supplierRepository: SupplierRepository by lazy {
+    SupplierRepository(database.supplierDao())
   }
 
   val productRepository: ProductRepository by lazy {
@@ -82,6 +98,7 @@ class AppContainer(context: Context) {
       productDao = database.productDao(),
       inventoryDao = database.inventoryDao(),
       productionDao = database.productionDao(),
+      customerDao = database.customerDao(),
     )
   }
 
@@ -135,6 +152,10 @@ class AppContainer(context: Context) {
             ProductionViewModel(productionRepository, recipeRepository) as T
           modelClass.isAssignableFrom(ReportsViewModel::class.java) ->
             ReportsViewModel(dashboardRepository, inventoryRepository) as T
+          modelClass.isAssignableFrom(CustomersViewModel::class.java) ->
+            CustomersViewModel(customerRepository, whatsAppTemplatePreferences) as T
+          modelClass.isAssignableFrom(SuppliersViewModel::class.java) ->
+            SuppliersViewModel(supplierRepository, whatsAppTemplatePreferences) as T
           modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
             SettingsViewModel(backupRepository, productImageRepository) as T
           else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
@@ -142,6 +163,64 @@ class AppContainer(context: Context) {
       }
     }
   }
+
+  fun customerDetailViewModelFactory(customerId: Long): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(CustomerDetailViewModel::class.java)) {
+          return CustomerDetailViewModel(
+            customerId = customerId,
+            customerRepository = customerRepository,
+            whatsAppTemplatePreferences = whatsAppTemplatePreferences,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun customerFormViewModelFactory(customerId: Long?): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(CustomerFormViewModel::class.java)) {
+          return CustomerFormViewModel(
+            customerId = customerId,
+            customerRepository = customerRepository,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun supplierDetailViewModelFactory(supplierId: Long): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(SupplierDetailViewModel::class.java)) {
+          return SupplierDetailViewModel(
+            supplierId = supplierId,
+            supplierRepository = supplierRepository,
+            whatsAppTemplatePreferences = whatsAppTemplatePreferences,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
+
+  fun supplierFormViewModelFactory(supplierId: Long?): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+      @Suppress("UNCHECKED_CAST")
+      override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(SupplierFormViewModel::class.java)) {
+          return SupplierFormViewModel(
+            supplierId = supplierId,
+            supplierRepository = supplierRepository,
+          ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+      }
+    }
 
   fun productDetailViewModelFactory(productId: Long): ViewModelProvider.Factory =
     object : ViewModelProvider.Factory {

@@ -778,9 +778,9 @@ class ProductModuleRobolectricTest {
       assertEquals(5_800L, historicalItem.unitPriceSen)
       assertEquals(2, historicalItem.quantity)
 
-      // 6. Verify SQLite version, PRAGMAs, required partial indexes, and all 29 v2 triggers
+      // 6. Verify SQLite version, PRAGMAs, required partial indexes, and all required triggers
       val migratedSqlite = migratedDb.openHelper.writableDatabase
-      assertEquals(2, migratedSqlite.version)
+      assertEquals(DatabaseMigrations.CURRENT_VERSION, migratedSqlite.version)
 
       migratedSqlite.query("PRAGMA foreign_keys").use { cursor ->
         assertTrue(cursor.moveToFirst())

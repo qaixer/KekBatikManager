@@ -14,6 +14,7 @@ import com.example.data.local.dao.OrderDao
 import com.example.data.local.dao.ProductDao
 import com.example.data.local.dao.ProductionDao
 import com.example.data.local.dao.RecipeDao
+import com.example.data.local.dao.SupplierDao
 import com.example.data.local.entity.CustomerEntity
 import com.example.data.local.entity.FinishedGoodsMovementEntity
 import com.example.data.local.entity.OrderEntity
@@ -68,6 +69,7 @@ abstract class KekBatikDatabase : RoomDatabase() {
   abstract fun productionDao(): ProductionDao
   abstract fun dashboardDao(): DashboardDao
   abstract fun maintenanceDao(): MaintenanceDao
+  abstract fun supplierDao(): SupplierDao
 
   companion object {
     const val DATABASE_NAME = "kek_batik_manager.db"

@@ -50,6 +50,10 @@ class DatabaseConstraintsCallback : RoomDatabase.Callback() {
 
     val REQUIRED_TRIGGER_NAMES: List<String> =
       listOf(
+        "trg_customers_validate_ins",
+        "trg_customers_validate_upd",
+        "trg_suppliers_validate_ins",
+        "trg_suppliers_validate_upd",
         "trg_product_variants_validate_ins",
         "trg_product_variants_validate_upd",
         "trg_product_images_validate_ins",
@@ -171,7 +175,95 @@ class DatabaseConstraintsCallback : RoomDatabase.Callback() {
       )
     }
 
+    private fun isInvalidE164Sql(col: String): String =
+      "($col IS NULL OR LENGTH($col) NOT BETWEEN 8 AND 16 OR SUBSTR($col, 1, 1) != '+' OR SUBSTR($col, 2, 1) NOT GLOB '[1-9]' OR SUBSTR($col, 2) GLOB '*[^0-9]*')"
+
     fun applyValidationTriggers(db: SupportSQLiteDatabase) {
+      // Canonical E.164 & non-blank name validation on customers
+      db.execSQL(
+        """
+        CREATE TRIGGER IF NOT EXISTS trg_customers_validate_ins
+        BEFORE INSERT ON customers
+        FOR EACH ROW
+        WHEN TRIM(NEW.name) = ''
+          OR ${isInvalidE164Sql("NEW.phone")}
+          OR (NEW.whatsapp_phone IS NOT NULL AND ${isInvalidE164Sql("NEW.whatsapp_phone")})
+        BEGIN
+          SELECT RAISE(ABORT, 'Invalid customers values: non-blank name and canonical E.164 phone/whatsapp_phone required');
+        END;
+        """.trimIndent()
+      )
+
+      db.execSQL(
+        """
+        CREATE TRIGGER IF NOT EXISTS trg_customers_validate_upd
+        BEFORE UPDATE ON customers
+        FOR EACH ROW
+        WHEN TRIM(NEW.name) = ''
+          OR (NEW.whatsapp_phone IS NOT NULL AND ${isInvalidE164Sql("NEW.whatsapp_phone")})
+          OR (
+            ${isInvalidE164Sql("NEW.phone")}
+            AND NOT (
+              ${isInvalidE164Sql("OLD.phone")}
+              AND NEW.is_active != OLD.is_active
+              AND NEW.phone IS OLD.phone
+              AND NEW.name = OLD.name
+              AND NEW.whatsapp_phone IS OLD.whatsapp_phone
+              AND NEW.address IS OLD.address
+              AND NEW.notes IS OLD.notes
+            )
+          )
+        BEGIN
+          SELECT RAISE(ABORT, 'Invalid customers update: non-blank name and canonical E.164 phone/whatsapp_phone required');
+        END;
+        """.trimIndent()
+      )
+
+      // Safe structural validation on suppliers (full E.164 & email rules enforced by PhoneNumberNormalizer + SupplierValidator)
+      db.execSQL(
+        """
+        CREATE TRIGGER IF NOT EXISTS trg_suppliers_validate_ins
+        BEFORE INSERT ON suppliers
+        FOR EACH ROW
+        WHEN TRIM(NEW.name) = ''
+          OR NEW.phone IS NULL
+          OR TRIM(NEW.phone) = ''
+          OR (NEW.whatsapp_phone IS NOT NULL AND TRIM(NEW.whatsapp_phone) = '')
+          OR (NEW.email IS NOT NULL AND TRIM(NEW.email) = '')
+        BEGIN
+          SELECT RAISE(ABORT, 'Invalid suppliers values: non-blank name, non-blank phone, and non-blank optional fields required');
+        END;
+        """.trimIndent()
+      )
+
+      db.execSQL(
+        """
+        CREATE TRIGGER IF NOT EXISTS trg_suppliers_validate_upd
+        BEFORE UPDATE ON suppliers
+        FOR EACH ROW
+        WHEN TRIM(NEW.name) = ''
+          OR (NEW.whatsapp_phone IS NOT NULL AND TRIM(NEW.whatsapp_phone) = '')
+          OR (NEW.email IS NOT NULL AND TRIM(NEW.email) = '')
+          OR (
+            (NEW.phone IS NULL OR TRIM(NEW.phone) = '')
+            AND NOT (
+              (OLD.phone IS NULL OR TRIM(OLD.phone) = '')
+              AND NEW.is_active != OLD.is_active
+              AND NEW.phone IS OLD.phone
+              AND NEW.name = OLD.name
+              AND NEW.contact_person IS OLD.contact_person
+              AND NEW.whatsapp_phone IS OLD.whatsapp_phone
+              AND NEW.email IS OLD.email
+              AND NEW.address IS OLD.address
+              AND NEW.notes IS OLD.notes
+            )
+          )
+        BEGIN
+          SELECT RAISE(ABORT, 'Invalid suppliers update: non-blank name and phone required');
+        END;
+        """.trimIndent()
+      )
+
       // Guard against reassigning a Recipe to another ProductVariant once ProductionBatches reference its versions
       db.execSQL(
         """
@@ -230,14 +322,25 @@ class DatabaseConstraintsCallback : RoomDatabase.Callback() {
           """.trimIndent()
         )
 
+        val archivedCustomerGuard =
+          if (op == "INSERT") {
+            "OR (NEW.customer_id IS NOT NULL AND COALESCE((SELECT is_active FROM customers WHERE id = NEW.customer_id), 0) != 1)"
+          } else {
+            "OR (COALESCE(NEW.customer_id, -1) != COALESCE(OLD.customer_id, -1) AND NEW.customer_id IS NOT NULL AND COALESCE((SELECT is_active FROM customers WHERE id = NEW.customer_id), 0) != 1)"
+          }
+
         db.execSQL(
           """
           CREATE TRIGGER IF NOT EXISTS trg_orders_validate_$suffix
           BEFORE $op ON orders
           FOR EACH ROW
-          WHEN NEW.subtotal_sen < 0 OR NEW.discount_sen < 0 OR NEW.delivery_fee_sen < 0 OR NEW.total_amount_sen < 0
+          WHEN NEW.subtotal_sen < 0
+            OR NEW.discount_sen < 0
+            OR NEW.delivery_fee_sen < 0
+            OR NEW.total_amount_sen < 0
+            $archivedCustomerGuard
           BEGIN
-            SELECT RAISE(ABORT, 'Invalid orders monetary values');
+            SELECT RAISE(ABORT, 'Invalid orders monetary values or archived customer linkage');
           END;
           """.trimIndent()
         )
@@ -291,14 +394,41 @@ class DatabaseConstraintsCallback : RoomDatabase.Callback() {
           """.trimIndent()
         )
 
+        val supplierGuard =
+          if (op == "INSERT") {
+            """
+            OR (
+              NEW.default_supplier_id IS NOT NULL
+              AND (
+                COALESCE((SELECT is_active FROM suppliers WHERE id = NEW.default_supplier_id), 0) != 1
+                OR TRIM(COALESCE((SELECT phone FROM suppliers WHERE id = NEW.default_supplier_id), '')) = ''
+              )
+            )
+            """.trimIndent()
+          } else {
+            """
+            OR (
+              COALESCE(NEW.default_supplier_id, -1) != COALESCE(OLD.default_supplier_id, -1)
+              AND NEW.default_supplier_id IS NOT NULL
+              AND (
+                COALESCE((SELECT is_active FROM suppliers WHERE id = NEW.default_supplier_id), 0) != 1
+                OR TRIM(COALESCE((SELECT phone FROM suppliers WHERE id = NEW.default_supplier_id), '')) = ''
+              )
+            )
+            """.trimIndent()
+          }
+
         db.execSQL(
           """
           CREATE TRIGGER IF NOT EXISTS trg_raw_materials_validate_$suffix
           BEFORE $op ON raw_materials
           FOR EACH ROW
-          WHEN NEW.reorder_threshold_base < 0 OR NEW.reference_cost_sen < 0 OR NEW.reference_qty_base <= 0
+          WHEN NEW.reorder_threshold_base < 0
+            OR NEW.reference_cost_sen < 0
+            OR NEW.reference_qty_base <= 0
+            $supplierGuard
           BEGIN
-            SELECT RAISE(ABORT, 'Invalid raw_materials thresholds or cost basis');
+            SELECT RAISE(ABORT, 'Invalid raw_materials thresholds, cost basis, or supplier linkage');
           END;
           """.trimIndent()
         )

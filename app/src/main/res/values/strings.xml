@@ -85,4 +85,163 @@
     <string name="variant_field_sku_helper">Optional. Must be globally unique if provided.</string>
     <string name="variant_weight_badge">%1$d g</string>
     <string name="variant_sku_badge">SKU: %1$s</string>
+
+    <!-- Customers Directory & Navigation -->
+    <string name="nav_customers">Customers</string>
+    <string name="customers_title">Customers</string>
+    <string name="customer_detail_title">Customer Details</string>
+    <string name="customer_new_title">New Customer</string>
+    <string name="customer_edit_title">Edit Customer</string>
+    <string name="customers_metric_active">Active Customers</string>
+    <string name="customers_metric_archived">Archived</string>
+    <string name="customers_search_placeholder">Search by name or phone number</string>
+    <string name="customers_sort_name">Name (A–Z)</string>
+    <string name="customers_sort_recent">Recently Updated</string>
+    <string name="customers_action_add">Add Customer</string>
+    <string name="customers_action_add_first">Add First Customer</string>
+    <string name="customers_empty_title">No customers yet</string>
+    <string name="customers_empty_message">Add your regular and new customers to save international phone numbers, addresses, and quick WhatsApp messages.</string>
+    <string name="customers_filtered_empty_title">No matching customers</string>
+    <string name="customers_filtered_empty_message">Try adjusting your search text or switching between Active, Archived, and All customers.</string>
+    <string name="customers_archived_empty_title">No archived customers</string>
+    <string name="customers_archived_empty_message">Archived customers appear here and can be restored anytime without affecting historical orders.</string>
+    <string name="customer_invalid_phone_badge">Invalid / missing phone</string>
+    <string name="customer_whatsapp_different_badge">Separate WhatsApp</string>
+
+    <!-- Customer Details -->
+    <string name="customer_not_found_title">Customer not found</string>
+    <string name="customer_not_found_message">This customer profile could not be loaded from local storage.</string>
+    <string name="customer_action_whatsapp">WhatsApp Chat</string>
+    <string name="customer_action_edit">Edit Profile</string>
+    <string name="customer_action_archive">Archive Customer</string>
+    <string name="customer_action_restore">Restore Customer</string>
+    <string name="customer_phone_same_whatsapp">Same as primary phone</string>
+    <string name="customer_phone_needs_update">Legacy phone format — edit profile to enter a valid international number.</string>
+    <string name="customer_whatsapp_invalid_notice">WhatsApp chat requires a valid international phone number. Edit this customer to update it.</string>
+    <string name="customer_address_empty">No address saved</string>
+    <string name="customer_notes_empty">No notes added</string>
+    <string name="customer_section_contact">Contact &amp; Notes</string>
+    <string name="customer_section_history">Order History Reference</string>
+    <string name="customer_history_empty">No orders linked to this customer yet.</string>
+    <string name="customer_archived_notice">Archived customers cannot be selected for new orders. Existing orders and payments remain preserved.</string>
+    <string name="archive_customer_dialog_title">Archive Customer?</string>
+    <string name="archive_customer_dialog_message">Archiving "%1$s" prevents selecting them for new orders. All existing orders, payments, and historical records remain intact and you can restore them anytime.</string>
+
+    <!-- Customer Form -->
+    <string name="customer_field_name_label">Customer Name *</string>
+    <string name="customer_field_name_placeholder">e.g. Aisyah binti Rahman</string>
+    <string name="customer_field_phone_label">Phone Number *</string>
+    <string name="customer_field_phone_placeholder">e.g. 012-345 6789</string>
+    <string name="customer_field_phone_intl_placeholder">e.g. +39021234567</string>
+    <string name="customer_field_whatsapp_label">WhatsApp Number</string>
+    <string name="customer_field_whatsapp_placeholder">Auto-copied from primary phone</string>
+    <string name="customer_field_address_label">Address (Optional)</string>
+    <string name="customer_field_address_placeholder">Delivery or pickup address</string>
+    <string name="customer_field_notes_label">Notes (Optional)</string>
+    <string name="customer_field_notes_placeholder">Preferred flavors, delivery instructions, allergies</string>
+    <string name="customer_phone_format_preview">Valid international format: %1$s</string>
+    <string name="customer_phone_format_disclaimer">Checks international format only; does not verify phone ownership or WhatsApp account registration.</string>
+    <string name="customer_whatsapp_autocopy_label">Auto-copied from primary phone</string>
+    <string name="customer_whatsapp_custom_label">Custom WhatsApp number</string>
+    <string name="customer_whatsapp_sync_action">Copy from primary</string>
+    <string name="customer_country_picker_title">Select Country Code</string>
+    <string name="customer_country_other_label">Other (International +…)</string>
+    <string name="customer_country_other_desc">Enter full number with + country code</string>
+    <string name="customer_action_create">Save Customer</string>
+    <string name="customer_legacy_phone_warning">This legacy profile has a missing or unformatted phone number. Please enter a valid international number to save profile changes.</string>
+
+    <!-- Duplicate Warning Dialog -->
+    <string name="customer_duplicate_dialog_title">Possible Duplicate Customer</string>
+    <string name="customer_duplicate_dialog_message">An existing customer record matches the details you entered. Records are never merged automatically—choose how to proceed:</string>
+    <string name="customer_duplicate_view_existing">View Existing</string>
+    <string name="customer_duplicate_keep_editing">Keep Editing</string>
+    <string name="customer_duplicate_save_anyway">Save Anyway</string>
+
+    <!-- WhatsApp Message Sheet & Unavailable Fallback -->
+    <string name="whatsapp_sheet_title">WhatsApp Message</string>
+    <string name="whatsapp_sheet_subtitle">Review and edit your message before opening WhatsApp. Messages are never sent automatically.</string>
+    <string name="whatsapp_sheet_number_label">Stored contact number</string>
+    <string name="whatsapp_sheet_message_label">Pre-filled message</string>
+    <string name="whatsapp_sheet_open_action">Open in WhatsApp</string>
+    <string name="whatsapp_sheet_edit_template">Edit Default Template</string>
+    <string name="whatsapp_sheet_save_template">Save Default Template</string>
+    <string name="whatsapp_sheet_reset_template">Reset Default</string>
+    <string name="whatsapp_sheet_insert_name_chip">Insert {name}</string>
+    <string name="whatsapp_unavailable_title">WhatsApp Unavailable</string>
+    <string name="whatsapp_unavailable_message">WhatsApp is not installed or could not open this chat on this device. You can copy the number or message below instead.</string>
+    <string name="whatsapp_action_copy_number">Copy Number</string>
+    <string name="whatsapp_action_copy_message">Copy Message</string>
+
+    <!-- Suppliers Directory & Navigation -->
+    <string name="status_inactive">Inactive</string>
+    <string name="nav_suppliers">Suppliers</string>
+    <string name="suppliers_title">Suppliers</string>
+    <string name="supplier_detail_title">Supplier Details</string>
+    <string name="supplier_new_title">New Supplier</string>
+    <string name="supplier_edit_title">Edit Supplier</string>
+    <string name="suppliers_metric_active">Active Suppliers</string>
+    <string name="suppliers_metric_archived">Archived</string>
+    <string name="suppliers_search_placeholder">Search by supplier, contact person, or phone</string>
+    <string name="suppliers_sort_name">Name (A–Z)</string>
+    <string name="suppliers_sort_recent">Recently Updated</string>
+    <string name="suppliers_action_add">Add Supplier</string>
+    <string name="suppliers_action_add_first">Add First Supplier</string>
+    <string name="suppliers_empty_title">No suppliers yet</string>
+    <string name="suppliers_empty_message">Add your ingredient and packaging suppliers to keep contact numbers, WhatsApp, email, and business details organized offline.</string>
+    <string name="suppliers_filtered_empty_title">No matching suppliers</string>
+    <string name="suppliers_filtered_empty_message">Try adjusting your search text or switching between Active, Archived, and All suppliers.</string>
+    <string name="suppliers_archived_empty_title">No archived suppliers</string>
+    <string name="suppliers_archived_empty_message">Archived suppliers appear here and can be restored anytime without affecting historical material records.</string>
+    <string name="supplier_invalid_phone_badge">Invalid / missing phone</string>
+
+    <!-- Supplier Details & Contact Actions -->
+    <string name="supplier_not_found_title">Supplier not found</string>
+    <string name="supplier_not_found_message">This supplier profile could not be loaded from local storage.</string>
+    <string name="supplier_action_call">Call</string>
+    <string name="supplier_action_whatsapp">WhatsApp</string>
+    <string name="supplier_action_email">Email</string>
+    <string name="supplier_action_edit">Edit Profile</string>
+    <string name="supplier_action_archive">Archive Supplier</string>
+    <string name="supplier_action_restore">Restore Supplier</string>
+    <string name="supplier_phone_same_whatsapp">Same as primary phone</string>
+    <string name="supplier_phone_needs_update">Legacy phone format — edit profile to enter a valid international number.</string>
+    <string name="supplier_whatsapp_empty">No WhatsApp number saved</string>
+    <string name="supplier_whatsapp_unavailable_notice">No valid WhatsApp number saved for this supplier. Edit profile to add a WhatsApp number.</string>
+    <string name="supplier_call_unavailable_notice">No valid phone number available to call for this supplier.</string>
+    <string name="supplier_dialer_app_unavailable">No phone dialer app is available on this device.</string>
+    <string name="supplier_email_app_unavailable">No email app is available on this device.</string>
+    <string name="supplier_email_empty">No email address saved</string>
+    <string name="supplier_address_empty">No business address saved</string>
+    <string name="supplier_notes_empty">No notes added</string>
+    <string name="supplier_section_contact">Business Details &amp; Notes</string>
+    <string name="supplier_section_raw_materials">Raw Materials Supplied</string>
+    <string name="supplier_raw_materials_count">%1$d linked</string>
+    <string name="supplier_raw_materials_empty">No raw materials linked to this supplier yet</string>
+    <string name="supplier_archived_notice">Archived suppliers cannot be selected for new transactions. Existing raw material references remain preserved.</string>
+    <string name="archive_supplier_dialog_title">Archive Supplier?</string>
+    <string name="archive_supplier_dialog_message">Archiving "%1$s" prevents selecting them for new transactions. Existing raw material links and historical records remain intact and you can restore them anytime.</string>
+
+    <!-- Supplier Form -->
+    <string name="supplier_field_name_label">Supplier / Company Name *</string>
+    <string name="supplier_field_name_placeholder">e.g. Pembekal Bahan Kek Harmoni</string>
+    <string name="supplier_field_contact_person_label">Contact Person (Optional)</string>
+    <string name="supplier_field_contact_person_placeholder">e.g. Encik Hafiz</string>
+    <string name="supplier_field_phone_label">Primary Phone Number *</string>
+    <string name="supplier_field_whatsapp_label">WhatsApp Number (Optional)</string>
+    <string name="supplier_field_whatsapp_placeholder">Auto-copied from primary (optional)</string>
+    <string name="supplier_field_email_label">Email Address (Optional)</string>
+    <string name="supplier_field_email_placeholder">e.g. sales@supplier.com</string>
+    <string name="supplier_field_address_label">Business Address (Optional)</string>
+    <string name="supplier_field_address_placeholder">Shop, warehouse, or pickup address</string>
+    <string name="supplier_field_notes_label">Notes (Optional)</string>
+    <string name="supplier_field_notes_placeholder">Lead times, minimum orders, delivery days</string>
+    <string name="supplier_action_create">Save Supplier</string>
+    <string name="supplier_legacy_phone_warning">This legacy supplier has a missing or unformatted phone number. Please enter a valid international number to save profile changes.</string>
+
+    <!-- Supplier Duplicate Warning Dialog -->
+    <string name="supplier_duplicate_dialog_title">Possible Duplicate Supplier</string>
+    <string name="supplier_duplicate_dialog_message">An existing supplier record matches the details you entered. Records are never merged automatically—choose how to proceed:</string>
+    <string name="supplier_duplicate_view_existing">View Existing</string>
+    <string name="supplier_duplicate_keep_editing">Keep Editing</string>
+    <string name="supplier_duplicate_save_anyway">Save Anyway</string>
 </resources>
