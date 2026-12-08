@@ -1,0 +1,6 @@
+{
+  "name": "Kek Batik Manager",
+  "description": "Offline-first home Kek Batik bakery operations manager for orders, production, recipes, and inventory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
